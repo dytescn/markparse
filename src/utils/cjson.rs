@@ -4,7 +4,7 @@ use std::ffi::CStr;
 use std::os::raw::{c_char, c_int};
 
 /// 调用方分配的 JSON 输出缓冲区大小（与桥接层保持一致）。
-pub const JSON_OUT_BUF_SIZE: usize = 65536;
+pub const JSON_OUT_BUF_SIZE: usize = 1024 * 1024;
 
 /// 把 JSON 写进调用方提供的缓冲区，返回 0 成功、-1 失败。
 fn write_json_out(json_out: *mut c_char, value: &Value) -> c_int {

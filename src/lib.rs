@@ -11,7 +11,7 @@
 //! let json_in = CString::new(
 //!     serde_json::json!({ "source": "# hi" }).to_string()
 //! ).unwrap();
-//! let mut buf = vec![0u8; 65536];
+//! let mut buf = vec![0u8; 1024 * 1024];
 //! let rc = post_markdown_to_html(json_in.as_ptr(), buf.as_mut_ptr() as *mut _);
 //! assert_eq!(rc, 0);
 //! ```
@@ -19,7 +19,7 @@
 //! ## 接口约定
 //!
 //! - 所有导出函数签名为 `(const char* json_in, char* json_out) -> int`
-//! - `json_out` 缓冲区由调用方分配，至少 65536 字节
+//! - `json_out` 缓冲区由调用方分配，至少 1 MiB（1024 * 1024 字节）
 //! - 返回 `0` 表示 FFI 层成功，业务状态看 `json_out` 里的 `code` 字段
 //! - 输入 JSON 由调用方拥有，函数不释放它
 //!
@@ -30,7 +30,7 @@
 //! - `500201`：转 HTML 内部错误
 //! - `500202`：mdast 序列化为 JSON 失败
 //! - `500203`：转 mdast 内部错误
-//! - `500900`：输出超过 65536 字节缓冲
+//! - `500900`：输出超过 1 MiB 缓冲
 //!
 //! ## 模块组织
 //!

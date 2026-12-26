@@ -1,0 +1,120 @@
+{
+  "tools": [
+    {
+      "name": "markdown_to_html",
+      "ffi_symbol": "post_markdown_to_html",
+      "title": "Markdown 转 HTML",
+      "description": "将 Markdown 源文本转换为 HTML（默认关闭危险 HTML 与危险协议）；返回 data.html。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Markdown 源文本（必填）"
+          },
+          "options": {
+            "type": "object",
+            "description": "解析选项，可省略；默认全部关闭",
+            "properties": {
+              "allow_dangerous_html": {
+                "type": "boolean",
+                "description": "允许原始 HTML，默认 false"
+              },
+              "allow_dangerous_protocol": {
+                "type": "boolean",
+                "description": "允许危险协议，默认 false"
+              }
+            }
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码（成功时一般为 200，部分库为 0，以库约定为准）"
+          },
+          "data": {
+            "description": "包含 html 字段的结果对象"
+          },
+          "msg": {
+            "type": "string",
+            "description": "success 或错误描述"
+          }
+        },
+        "required": [
+          "code",
+          "data",
+          "msg"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "uuid": "a087a560-a625-4e75-9909-46c987fc33a7:markdown_to_html"
+    },
+    {
+      "name": "markdown_to_mdast",
+      "ffi_symbol": "post_markdown_to_mdast",
+      "title": "Markdown 转 MDAST",
+      "description": "将 Markdown 源文本转换为 mdast 语法树 JSON；返回 data.ast。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Markdown 源文本（必填）"
+          },
+          "options": {
+            "type": "object",
+            "description": "解析选项，可省略；默认全部关闭",
+            "properties": {
+              "allow_dangerous_html": {
+                "type": "boolean",
+                "description": "允许原始 HTML，默认 false"
+              },
+              "allow_dangerous_protocol": {
+                "type": "boolean",
+                "description": "允许危险协议，默认 false"
+              }
+            }
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码（成功时一般为 200，部分库为 0，以库约定为准）"
+          },
+          "data": {
+            "description": "包含 ast 字段的结果对象"
+          },
+          "msg": {
+            "type": "string",
+            "description": "success 或错误描述"
+          }
+        },
+        "required": [
+          "code",
+          "data",
+          "msg"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "uuid": "a087a560-a625-4e75-9909-46c987fc33a7:markdown_to_mdast"
+    }
+  ]
+}

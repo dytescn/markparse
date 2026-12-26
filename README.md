@@ -15,7 +15,7 @@
 - **纯函数 FFI**：无状态、无全局变量、可重入
 - **统一签名**：所有导出函数为 `(const char* json_in, char* json_out) -> int`
 - **统一返回**：`0` 表示 FFI 层成功，业务状态看 `json_out` 里的 `code` 字段
-- **固定缓冲区**：调用方分配 65536 字节，超长会写 `500900` 错误 JSON 而不是截断
+- **固定缓冲区**：调用方分配 1 MiB（1048576 字节），超长会写 `500900` 错误 JSON 而不是截断
 - **安全默认**：`allow_dangerous_html` 与 `allow_dangerous_protocol` 默认 `false`
 - **无平台差异**：不像 `sysfonts` 需要 `cfg` 分发，一份代码跑全平台
 
@@ -30,7 +30,7 @@ use markparse::markdown::post_markdown_to_html;
 use std::ffi::CString;
 
 let json_in = CString::new(r#"{"source":"# hi"}"#).unwrap();
-let mut buf = vec![0u8; 65536];
+let mut buf = vec![0u8; 1024 * 1024];
 let rc = post_markdown_to_html(json_in.as_ptr(), buf.as_mut_ptr() as *mut _);
 assert_eq!(rc, 0);
 // buf → {"code":200,"data":{"html":"<h1>hi</h1>"},"msg":"success"}
@@ -46,7 +46,7 @@ extern int post_markdown_to_html(const char *json_in, char *json_out);
 
 int main(void) {
     const char *in = "{\"source\":\"# hi\"}";
-    char out[65536] = {0};
+    static char out[1048576] = {0};
 
     int rc = post_markdown_to_html(in, out);
     if (rc != 0) {
@@ -75,7 +75,7 @@ cc main.c -L target/release -lmarkparse -o demo
 | --- | --- |
 | 函数签名 | `(const char *json_in, char *json_out) -> int` |
 | `json_in` | UTF-8 JSON 字符串；由调用方拥有，函数不释放 |
-| `json_out` | 调用方分配，至少 **65536 字节**；函数写入 NUL 结尾的 JSON |
+| `json_out` | 调用方分配，至少 **1 MiB（1048576 字节）**；函数写入 NUL 结尾的 JSON |
 | 返回值 | `0` 表示 FFI 层成功；`-1` 表示 `json_out` 为 null 或写入失败 |
 | 业务状态 | 看 `json_out` 里的 `code` 字段 |
 | 线程安全 | 是，函数无共享状态 |
@@ -184,7 +184,7 @@ mdast 的节点结构参见 [`markdown` crate 的 mdast 模块](https://docs.rs/
 | `500201` | 转 HTML 内部错误 | `markdown` crate 编译阶段返回 `Err` |
 | `500202` | mdast 序列化为 JSON 失败 | `serde_json::to_value` 返回 `Err` |
 | `500203` | 转 mdast 内部错误 | `markdown` crate 解析阶段返回 `Err` |
-| `500900` | 输出超过 65536 字节 | 结果 JSON 超过缓冲区，写回错误 JSON |
+| `500900` | 输出超过 1048576 字节（1 MiB） | 结果 JSON 超过缓冲区，写回错误 JSON |
 
 命名规则沿用 `sysfonts`：`4xxxxx` 参数类，`5xxxxx` 运行时类；`xx02xx` 段专属于 markparse。
 
@@ -226,7 +226,7 @@ cargo build --release
 
 ## 已知限制
 
-- **固定 64KB 缓冲区**：大文档的 mdast 很容易超过，会命中 `500900`。后续计划增加 `post_markdown_to_mdast_alloc` 返回堆指针 + `free_json_string` 释放的版本。
+- **固定 1 MiB 缓冲区**：超大文档的 mdast 仍可能超过，会命中 `500900`。后续计划增加 `post_markdown_to_mdast_alloc` 返回堆指针 + `free_json_string` 释放的版本。
 - **未暴露 GFM / MDX**：目前只用 `markdown` crate 的默认特性。GFM 表格、任务列表等暂不支持。
 - **不保留行尾信息**：mdast 的 `position` 字段默认未启用，如果调用方需要做源码映射，后续需增加开关。
 
